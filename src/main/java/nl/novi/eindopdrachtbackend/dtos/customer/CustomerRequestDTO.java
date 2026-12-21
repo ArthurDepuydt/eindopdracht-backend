@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.Customer;
+package nl.novi.eindopdrachtbackend.dtos.customer;
 
 import jakarta.validation.constraints.*;
 
@@ -6,19 +6,21 @@ import java.time.LocalDate;
 
 public class CustomerRequestDTO {
 
-    @NotBlank(message = "Uw voornaam mag niet leeg zijn.")
-    @Size(min = 2, max = 16, message = "Uw voornaam moet tussen 2 en 16 tekens lang zijn.")
+    @NotBlank(message = "De voornaam mag niet leeg zijn.")
+    @Size(min = 2, max = 16, message = "De voornaam moet tussen 2 en 16 tekens lang zijn.")
     private String firstName;
 
-    @NotBlank(message = "Uw achternaam mag niet leeg zijn.")
-    @Size(min = 2, max = 16, message = "Uw achternaam moet tussen 2 en 16 tekens lang zijn.")
+    @NotBlank(message = "De achternaam mag niet leeg zijn.")
+    @Size(min = 2, max = 16, message = "De achternaam moet tussen 2 en 16 tekens lang zijn.")
     private String lastName;
 
-    @NotNull
+    @NotNull(message = "De geboortedatum mag niet leeg zijn.")
     private LocalDate dateOfBirth;
 
-    @Email
-    @NotBlank
+    private String phone;
+
+    @Email(message = "De invoer moet een mailadres zijn.")
+    @NotBlank(message = "Het mailadres mag niet leeg zijn.")
     private String email;
 
     public String getFirstName() {
@@ -51,5 +53,13 @@ public class CustomerRequestDTO {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 }

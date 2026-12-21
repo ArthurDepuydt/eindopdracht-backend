@@ -1,6 +1,6 @@
-package nl.novi.eindopdrachtbackend.dtos.Car;
+package nl.novi.eindopdrachtbackend.dtos.car;
 
-import nl.novi.eindopdrachtbackend.dtos.Category.CategoryResponseDTO;
+import nl.novi.eindopdrachtbackend.dtos.category.CategoryResponseDTO;
 
 public class CarResponseDTO {
     private Long id;

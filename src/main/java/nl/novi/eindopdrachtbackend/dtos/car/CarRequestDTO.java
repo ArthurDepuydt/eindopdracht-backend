@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.Car;
+package nl.novi.eindopdrachtbackend.dtos.car;
 
 import jakarta.validation.constraints.*;
 
@@ -13,9 +13,17 @@ public class CarRequestDTO {
     @NotBlank(message = "Het model van de wagen mag niet leeg zijn.")
     private String model;
 
-    @NotNull
+    @NotNull(message = "Het bouwjaar van de wagen mag niet leeg zijn.")
     @Min(value = 1885, message = "Het bouwjaar van de wagen moet 1885 of later zijn")
-    private int yearOfConstruction;
+    private Integer yearOfConstruction;
+
+    private String image;
+
+    @NotNull(message = "De prijs per dag van de wagen mag niet leeg zijn.")
+    private Double pricePerDay;
+
+    @NotNull(message = "De categorie van de wagen mag niet leeg zijn.")
+    private Long category;
 
     public String getLicensePlate() {
         return licensePlate;
@@ -41,11 +49,35 @@ public class CarRequestDTO {
         this.model = model;
     }
 
-    public int getYearOfConstruction() {
+    public Integer getYearOfConstruction() {
         return yearOfConstruction;
     }
 
-    public void setYearOfConstruction(int yearOfConstruction) {
+    public void setYearOfConstruction(Integer yearOfConstruction) {
         this.yearOfConstruction = yearOfConstruction;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
+    }
+
+    public Double getPricePerDay() {
+        return pricePerDay;
+    }
+
+    public void setPricePerDay(Double pricePerDay) {
+        this.pricePerDay = pricePerDay;
+    }
+
+    public Long getCategory() {
+        return category;
+    }
+
+    public void setCategory(Long category) {
+        this.category = category;
     }
 }

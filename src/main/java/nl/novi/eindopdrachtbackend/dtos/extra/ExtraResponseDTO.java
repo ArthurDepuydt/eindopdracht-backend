@@ -1,8 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.Extra;
-
-import nl.novi.eindopdrachtbackend.entities.Reservation;
-
-import java.util.Set;
+package nl.novi.eindopdrachtbackend.dtos.extra;
 
 public class ExtraResponseDTO {
     private Long id;

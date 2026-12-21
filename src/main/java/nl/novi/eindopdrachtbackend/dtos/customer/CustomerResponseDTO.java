@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.Customer;
+package nl.novi.eindopdrachtbackend.dtos.customer;
 
 import java.time.LocalDate;
 

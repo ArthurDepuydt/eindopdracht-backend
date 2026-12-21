@@ -1,13 +1,17 @@
-package nl.novi.eindopdrachtbackend.dtos.Category;
+package nl.novi.eindopdrachtbackend.dtos.category;
 
-import jakarta.validation.constraints.NotBlank;
-
-public class CategoryRequestDTO {
-    @NotBlank(message = "De naam van de categorie mag niet leeg zijn.")
+public class CategoryResponseDTO {
+    private Long id;
     private String name;
-
-    @NotBlank(message = "De beschrijving van de categorie mag niet leeg zijn.")
     private String description;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getName() {
         return name;
