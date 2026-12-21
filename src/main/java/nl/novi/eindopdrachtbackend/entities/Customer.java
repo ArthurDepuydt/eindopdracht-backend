@@ -17,6 +17,7 @@ public class Customer {
     private String lastName;
     private LocalDate dateOfBirth;
     private String phone;
+    private String email;
 
     @OneToMany(mappedBy = "customer")
     private Set<Reservation> reservations = new HashSet<>();
@@ -59,6 +60,14 @@ public class Customer {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public Set<Reservation> getReservations() {
