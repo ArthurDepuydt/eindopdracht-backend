@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.reservations;
+package nl.novi.eindopdrachtbackend.dtos.reservation;
 
 import jakarta.validation.constraints.NotNull;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;

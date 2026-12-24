@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.reservations;
+package nl.novi.eindopdrachtbackend.dtos.reservation;
 
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerResponseDTO;
 

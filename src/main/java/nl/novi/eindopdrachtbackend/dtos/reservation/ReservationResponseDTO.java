@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.reservations;
+package nl.novi.eindopdrachtbackend.dtos.reservation;
 
 
 import nl.novi.eindopdrachtbackend.dtos.car.CarResponseDTO;
@@ -6,7 +6,7 @@ import nl.novi.eindopdrachtbackend.dtos.extra.ExtraResponseDTO;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 public class ReservationResponseDTO {
     private Long id;
@@ -15,7 +15,7 @@ public class ReservationResponseDTO {
     private double totalPrice;
     private ReservationStatus status;
     private CarResponseDTO car;
-    private Set<ExtraResponseDTO> extras;
+    private List<ExtraResponseDTO> extras;
 
     public Long getId() {
         return id;
@@ -65,11 +65,11 @@ public class ReservationResponseDTO {
         this.car = car;
     }
 
-    public Set<ExtraResponseDTO> getExtras() {
+    public List<ExtraResponseDTO> getExtras() {
         return extras;
     }
 
-    public void setExtras(Set<ExtraResponseDTO> extras) {
+    public void setExtras(List<ExtraResponseDTO> extras) {
         this.extras = extras;
     }
 }
