@@ -1,4 +1,4 @@
-package nl.novi.eindopdrachtbackend.dtos.reservations;
+package nl.novi.eindopdrachtbackend.dtos.reservation;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
