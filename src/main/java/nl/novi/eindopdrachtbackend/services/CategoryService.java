@@ -6,10 +6,12 @@ import nl.novi.eindopdrachtbackend.entities.Category;
 import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
 import nl.novi.eindopdrachtbackend.mappers.CategoryMapper;
 import nl.novi.eindopdrachtbackend.repositories.CategoryRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
@@ -27,7 +29,7 @@ public class CategoryService {
         return categoryMapper.toDto(category);
     }
 
-    public List<CategoryResponseDTO> getAllCategories(Long id) {
+    public List<CategoryResponseDTO> getAllCategories() {
         List<Category> categories = categoryRepository.findAll();
 
         return categories.stream().map(categoryMapper::toDto).toList();
