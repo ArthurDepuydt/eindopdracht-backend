@@ -1,5 +1,6 @@
 package nl.novi.eindopdrachtbackend.controllers;
 
+import jakarta.validation.Valid;
 import nl.novi.eindopdrachtbackend.dtos.category.CategoryRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.category.CategoryResponseDTO;
 import nl.novi.eindopdrachtbackend.services.CategoryService;
@@ -31,7 +32,7 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoryResponseDTO> createCategory(@RequestBody CategoryRequestDTO category){
+    public ResponseEntity<CategoryResponseDTO> createCategory(@Valid @RequestBody CategoryRequestDTO category){
         CategoryResponseDTO newCategory = categoryService.createCategory(category);
         URI uri = URI.create(ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -40,7 +41,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CategoryResponseDTO> updateCategory(@PathVariable Long id, @RequestBody CategoryRequestDTO category){
+    public ResponseEntity<CategoryResponseDTO> updateCategory(@Valid @PathVariable Long id, @RequestBody CategoryRequestDTO category){
         return ResponseEntity.ok(categoryService.updateCategory(id, category));
     }
 
