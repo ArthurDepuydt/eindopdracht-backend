@@ -27,8 +27,8 @@ public class ExtraController {
     }
 
     @GetMapping("")
-    public ResponseEntity<List<ExtraResponseDTO>> getAllCategories() {
-        return ResponseEntity.ok(extraService.getAllCategories());
+    public ResponseEntity<List<ExtraResponseDTO>> getAllExtras() {
+        return ResponseEntity.ok(extraService.getAllExtras());
     }
 
     @PostMapping
