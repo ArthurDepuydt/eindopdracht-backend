@@ -24,7 +24,7 @@ public class ExtraService {
 
     public ExtraResponseDTO getExtraById(Long id) {
         Extra extra = extraRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Extra " + id + " not found"));
+                () -> new ResourceNotFoundException("Extra " + id + " niet gevonden."));
 
         return extraMapper.toDto(extra);
     }
@@ -41,12 +41,12 @@ public class ExtraService {
         return extraMapper.toDto(extraRepository.save(extra));
     }
 
-    public ExtraResponseDTO updateExtra(Long id, ExtraRequestDTO input) {
+    public ExtraResponseDTO updateExtra(Long id, ExtraRequestDTO extraRequestDTO) {
         Extra extra = extraRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Extra " + id + " not found"));
+                () -> new ResourceNotFoundException("Extra " + id + " niet gevonden."));
 
-        extra.setDescription(input.getDescription());
-        extra.setName(input.getName());
+        extra.setDescription(extraRequestDTO.getDescription());
+        extra.setName(extraRequestDTO.getName());
 
         return extraMapper.toDto(extraRepository.save(extra));
     }
