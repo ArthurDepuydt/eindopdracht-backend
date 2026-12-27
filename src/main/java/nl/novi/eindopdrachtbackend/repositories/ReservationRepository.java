@@ -14,8 +14,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     List<Reservation> findByStatus(ReservationStatus status);
     List<Reservation> findByStatusAndCar_Id(ReservationStatus status, Long carId);
 
-    boolean existsByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(Long carId, LocalDate newEnd, LocalDate newStart, ReservationStatus status);
+    List<Reservation> findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(Long carId, LocalDate newEnd, LocalDate newStart, ReservationStatus status);
 
-    boolean existsByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNotAndIdNot(Long carId, LocalDate newEnd, LocalDate newStart, ReservationStatus status, Long id);
+    List<Reservation> findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNotAndIdNot(Long carId, LocalDate newEnd, LocalDate newStart, ReservationStatus status, Long id);
 
 }

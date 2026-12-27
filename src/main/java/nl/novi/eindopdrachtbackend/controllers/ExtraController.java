@@ -32,8 +32,8 @@ public class ExtraController {
     }
 
     @PostMapping
-    public ResponseEntity<ExtraResponseDTO> createExtra(@Valid @RequestBody ExtraRequestDTO extra){
-        ExtraResponseDTO newExtra = extraService.createExtra(extra);
+    public ResponseEntity<ExtraResponseDTO> createExtra(@Valid @RequestBody ExtraRequestDTO extraRequestDTO){
+        ExtraResponseDTO newExtra = extraService.createExtra(extraRequestDTO);
         URI uri = URI.create(ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/" + newExtra.getId()).toUriString());
@@ -41,8 +41,8 @@ public class ExtraController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ExtraResponseDTO> updateExtra(@Valid @PathVariable Long id, @RequestBody ExtraRequestDTO extra){
-        return ResponseEntity.ok(extraService.updateExtra(id, extra));
+    public ResponseEntity<ExtraResponseDTO> updateExtra(@Valid @PathVariable Long id, @RequestBody ExtraRequestDTO extraRequestDTO){
+        return ResponseEntity.ok(extraService.updateExtra(id, extraRequestDTO));
     }
 
     @DeleteMapping("/{id}")
