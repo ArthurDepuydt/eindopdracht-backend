@@ -29,7 +29,7 @@ public class ExtraService {
         return extraMapper.toDto(extra);
     }
 
-    public List<ExtraResponseDTO> getAllCategories() {
+    public List<ExtraResponseDTO> getAllExtras() {
         List<Extra> categories = extraRepository.findAll();
 
         return categories.stream().map(extraMapper::toDto).toList();

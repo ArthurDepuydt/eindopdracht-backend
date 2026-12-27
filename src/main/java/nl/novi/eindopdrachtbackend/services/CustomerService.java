@@ -1,0 +1,82 @@
+package nl.novi.eindopdrachtbackend.services;
+
+import nl.novi.eindopdrachtbackend.dtos.customer.CustomerRequestDTO;
+import nl.novi.eindopdrachtbackend.dtos.customer.CustomerResponseDTO;
+import nl.novi.eindopdrachtbackend.entities.Customer;
+import nl.novi.eindopdrachtbackend.entities.Reservation;
+import nl.novi.eindopdrachtbackend.exceptions.BadRequestException;
+import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
+import nl.novi.eindopdrachtbackend.mappers.CustomerMapper;
+import nl.novi.eindopdrachtbackend.repositories.CustomerRepository;
+import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class CustomerService {
+
+    private final CustomerRepository customerRepository;
+    private final ReservationRepository reservationRepository;
+    private final CustomerMapper customerMapper;
+
+    public CustomerService(CustomerRepository customerRepository, ReservationRepository reservationRepository, CustomerMapper customerMapper) {
+        this.customerRepository = customerRepository;
+        this.reservationRepository = reservationRepository;
+        this.customerMapper = customerMapper;
+    }
+
+    public CustomerResponseDTO getCustomerById(Long id) {
+        Customer customer = customerRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
+
+        return customerMapper.toDto(customer);
+    }
+
+    public List<CustomerResponseDTO> getAllCustomers() {
+        List<Customer> categories = customerRepository.findAll();
+
+        return categories.stream().map(customerMapper::toDto).toList();
+    }
+
+    public CustomerResponseDTO createCustomer(CustomerRequestDTO customerRequestDTO) {
+
+        if (customerRequestDTO.getDateOfBirth().isAfter(LocalDate.now().minusYears(18))){
+            throw new BadRequestException("Een klant moet minstens 18 jaar oud zijn.");
+        }
+
+        Customer customer = customerMapper.toEntity(customerRequestDTO);
+
+        return customerMapper.toDto(customerRepository.save(customer));
+    }
+
+    public CustomerResponseDTO updateCustomer(Long id, CustomerRequestDTO customerRequestDTO) {
+        Customer customer = customerRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
+
+        customer.setPhone(customerRequestDTO.getPhone());
+        customer.setLastName(customerRequestDTO.getLastName());
+        customer.setFirstName(customerRequestDTO.getFirstName());
+        customer.setEmail(customerRequestDTO.getEmail());
+        customer.setDateOfBirth(customerRequestDTO.getDateOfBirth());
+
+        return customerMapper.toDto(customerRepository.save(customer));
+    }
+
+    public void deleteCustomer(Long id) {
+        Optional<Customer> optionalCustomer = customerRepository.findById(id);
+
+        if (optionalCustomer.isPresent()){
+            List<Reservation> reservations = reservationRepository.findByCustomer_Id(id);
+
+            for (Reservation reservation : reservations){
+                reservationRepository.delete(reservation);
+            }
+
+            customerRepository.deleteById(id);
+        }
+    }
+
+}
