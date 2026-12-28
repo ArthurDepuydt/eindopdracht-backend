@@ -32,13 +32,13 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
 
-        return customerMapper.toDto(customer);
+        return customerMapper.toDTO(customer);
     }
 
     public List<CustomerResponseDTO> getAllCustomers() {
         List<Customer> categories = customerRepository.findAll();
 
-        return categories.stream().map(customerMapper::toDto).toList();
+        return categories.stream().map(customerMapper::toDTO).toList();
     }
 
     public CustomerResponseDTO createCustomer(CustomerRequestDTO customerRequestDTO) {
@@ -49,7 +49,7 @@ public class CustomerService {
 
         Customer customer = customerMapper.toEntity(customerRequestDTO);
 
-        return customerMapper.toDto(customerRepository.save(customer));
+        return customerMapper.toDTO(customerRepository.save(customer));
     }
 
     public CustomerResponseDTO updateCustomer(Long id, CustomerRequestDTO customerRequestDTO) {
@@ -62,7 +62,7 @@ public class CustomerService {
         customer.setEmail(customerRequestDTO.getEmail());
         customer.setDateOfBirth(customerRequestDTO.getDateOfBirth());
 
-        return customerMapper.toDto(customerRepository.save(customer));
+        return customerMapper.toDTO(customerRepository.save(customer));
     }
 
     public void deleteCustomer(Long id) {

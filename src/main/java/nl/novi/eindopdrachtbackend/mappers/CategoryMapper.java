@@ -17,7 +17,7 @@ public class CategoryMapper {
         return  category;
     }
 
-    public CategoryResponseDTO toDto(Category category){
+    public CategoryResponseDTO toDTO(Category category){
         CategoryResponseDTO categoryResponseDTO = new CategoryResponseDTO();
 
         categoryResponseDTO.setDescription(category.getDescription());

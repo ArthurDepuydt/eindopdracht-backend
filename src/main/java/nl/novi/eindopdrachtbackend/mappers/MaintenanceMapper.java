@@ -24,7 +24,7 @@ public class MaintenanceMapper {
         return  maintenance;
     }
 
-    public MaintenanceResponseDTO toDto(Maintenance maintenance){
+    public MaintenanceResponseDTO toDTO(Maintenance maintenance){
         MaintenanceResponseDTO maintenanceResponseDTO = new MaintenanceResponseDTO();
 
         maintenanceResponseDTO.setDescription(maintenance.getDescription());
