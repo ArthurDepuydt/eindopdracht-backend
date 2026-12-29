@@ -18,6 +18,7 @@ public class CarMapper {
         Car car = new Car();
 
         car.setBrand(carDTO.getBrand());
+        car.setModel(carDTO.getModel());
         car.setImage(carDTO.getImage());
         car.setLicensePlate(carDTO.getLicensePlate());
         car.setYearOfConstruction(carDTO.getYearOfConstruction());
@@ -30,7 +31,8 @@ public class CarMapper {
         CarResponseDTO carDTO = new CarResponseDTO();
 
         carDTO.setBrand(car.getBrand());
-        carDTO.setCategory(categoryMapper.toDto(car.getCategory()));
+        carDTO.setModel(car.getModel());
+        carDTO.setCategory(categoryMapper.toDTO(car.getCategory()));
         carDTO.setImage(car.getImage());
         carDTO.setLicensePlate(car.getLicensePlate());
         carDTO.setYearOfConstruction(car.getYearOfConstruction());

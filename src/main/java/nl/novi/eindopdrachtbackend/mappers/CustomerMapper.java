@@ -20,7 +20,7 @@ public class CustomerMapper {
         return  customer;
     }
 
-    public CustomerResponseDTO toDto(Customer customer){
+    public CustomerResponseDTO toDTO(Customer customer){
         CustomerResponseDTO customerResponseDTO = new CustomerResponseDTO();
 
         customerResponseDTO.setDateOfBirth(customer.getDateOfBirth());

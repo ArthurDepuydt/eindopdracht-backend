@@ -37,7 +37,7 @@ public class ReservationExtendedMapper extends ReservationMapper{
     }
 
     @Override
-    public ReservationExtendedResponseDTO toDto(Reservation reservation){
+    public ReservationExtendedResponseDTO toDTO(Reservation reservation){
         ReservationExtendedResponseDTO reservationExtendedResponseDTO = new ReservationExtendedResponseDTO();
 
         reservationExtendedResponseDTO.setEndDate(reservation.getEndDate());
@@ -45,11 +45,11 @@ public class ReservationExtendedMapper extends ReservationMapper{
         reservationExtendedResponseDTO.setId(reservation.getId());
         reservationExtendedResponseDTO.setStatus(reservation.getStatus());
 
-        reservationExtendedResponseDTO.setCustomer(customerMapper.toDto(reservation.getCustomer()));
+        reservationExtendedResponseDTO.setCustomer(customerMapper.toDTO(reservation.getCustomer()));
         reservationExtendedResponseDTO.setCar(carMapper.toDTO(reservation.getCar()));
 
         Set<Extra> extras = reservation.getExtras();
-        List<ExtraResponseDTO> extraResponseDTOS = extras.stream().map(extraMapper::toDto).toList();
+        List<ExtraResponseDTO> extraResponseDTOS = extras.stream().map(extraMapper::toDTO).toList();
 
         reservationExtendedResponseDTO.setExtras(extraResponseDTOS);
 

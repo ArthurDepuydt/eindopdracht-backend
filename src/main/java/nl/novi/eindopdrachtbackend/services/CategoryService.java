@@ -26,19 +26,19 @@ public class CategoryService {
         Category category = categoryRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Categorie " + id + " niet gevonden."));
 
-        return categoryMapper.toDto(category);
+        return categoryMapper.toDTO(category);
     }
 
     public List<CategoryResponseDTO> getAllCategories() {
         List<Category> categories = categoryRepository.findAll();
 
-        return categories.stream().map(categoryMapper::toDto).toList();
+        return categories.stream().map(categoryMapper::toDTO).toList();
     }
 
     public CategoryResponseDTO createCategory(CategoryRequestDTO categoryRequestDTO) {
         Category category = categoryMapper.toEntity(categoryRequestDTO);
 
-        return categoryMapper.toDto(categoryRepository.save(category));
+        return categoryMapper.toDTO(categoryRepository.save(category));
     }
 
     public CategoryResponseDTO updateCategory(Long id, CategoryRequestDTO categoryRequestDTO) {
@@ -48,7 +48,7 @@ public class CategoryService {
         category.setDescription(categoryRequestDTO.getDescription());
         category.setName(categoryRequestDTO.getName());
 
-        return categoryMapper.toDto(categoryRepository.save(category));
+        return categoryMapper.toDTO(categoryRepository.save(category));
     }
 
     public void deleteCategory(Long id) {

@@ -39,13 +39,13 @@ public class MaintenanceService {
         Maintenance maintenance = maintenanceRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Onderhoud " + id + " niet gevonden."));
 
-        return maintenanceMapper.toDto(maintenance);
+        return maintenanceMapper.toDTO(maintenance);
     }
 
     public List<MaintenanceResponseDTO> getAllMaintenances() {
         List<Maintenance> maintenances = maintenanceRepository.findAll();
 
-        return maintenances.stream().map(maintenanceMapper::toDto).toList();
+        return maintenances.stream().map(maintenanceMapper::toDTO).toList();
     }
 
     public MaintenanceResponseDTO createMaintenance(MaintenanceRequestDTO maintenanceRequestDTO) {
@@ -72,10 +72,12 @@ public class MaintenanceService {
 
         maintenance.setCar(car);
 
-        return maintenanceMapper.toDto(maintenanceRepository.save(maintenance));
+        return maintenanceMapper.toDTO(maintenanceRepository.save(maintenance));
     }
 
     public MaintenanceResponseDTO updateMaintenance(Long id, MaintenanceRequestDTO maintenanceRequestDTO) {
+        Maintenance chackMaintenance = maintenanceRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Onderhoud " + id + " niet gevonden."));
 
         if (maintenanceRequestDTO.getStartDate().isAfter(maintenanceRequestDTO.getEndDate())){
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
@@ -100,7 +102,7 @@ public class MaintenanceService {
 
         maintenance.setCar(car);
 
-        return maintenanceMapper.toDto(maintenanceRepository.save(maintenance));
+        return maintenanceMapper.toDTO(maintenanceRepository.save(maintenance));
     }
 
     public void deleteMaintenance(Long id) {

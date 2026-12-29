@@ -1,6 +1,9 @@
 INSERT INTO categories (name, description)
 VALUES ('Sedans', 'Ruime en betrouwbare klassiekers');
 
+INSERT INTO categories (name, description)
+VALUES ('Coupés', 'Sportieve tweedeurs klassiekers');
+
 INSERT INTO cars (license_plate, brand, model, year_of_construction, price_per_day, category_id)
 VALUES ('RK45XB', 'Volvo', '240', 1985, 75.00, 1);
 
