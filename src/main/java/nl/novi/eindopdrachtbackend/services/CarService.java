@@ -163,8 +163,16 @@ public class CarService {
 
         if (optionalCar.isPresent()){
             Set<Maintenance> maintenancesOfCar = optionalCar.get().getMaintenances();
+            Set<Reservation> reservationsOfCar = optionalCar.get().getReservations();
 
-            optionalCar.get().setReservations(null);
+            for (Maintenance maintenance : maintenancesOfCar){
+                maintenanceRepository.delete(maintenance);
+            }
+
+            for (Reservation reservation : reservationsOfCar){
+                reservationRepository.delete(reservation);
+            }
+
             carRepository.deleteById(id);
         }
     }
