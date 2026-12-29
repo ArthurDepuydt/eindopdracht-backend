@@ -15,6 +15,7 @@ public class CarRequestDTO {
 
     @NotNull(message = "Het bouwjaar van de wagen mag niet leeg zijn.")
     @Min(value = 1885, message = "Het bouwjaar van de wagen moet 1885 of later zijn")
+    @Max(value = 2000, message = "Het bouwjaar van de wagen moet 2000 of vroeger zijn: wij verhuren enkel old- en youngtimers")
     private Integer yearOfConstruction;
 
     private String image;

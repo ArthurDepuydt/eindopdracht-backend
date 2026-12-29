@@ -19,7 +19,7 @@ public class ReservationMapper {
         return  reservation;
     }
 
-    public ReservationResponseDTO toDto(Reservation reservation){
+    public ReservationResponseDTO toDTO(Reservation reservation){
         ReservationResponseDTO reservationResponseDTO = new ReservationResponseDTO();
 
         reservationResponseDTO.setEndDate(reservation.getEndDate());

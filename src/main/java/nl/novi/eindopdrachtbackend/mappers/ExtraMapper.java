@@ -18,7 +18,7 @@ public class ExtraMapper {
         return  extra;
     }
 
-    public ExtraResponseDTO toDto(Extra extra){
+    public ExtraResponseDTO toDTO(Extra extra){
         ExtraResponseDTO extraResponseDTO = new ExtraResponseDTO();
 
         extraResponseDTO.setDescription(extra.getDescription());
