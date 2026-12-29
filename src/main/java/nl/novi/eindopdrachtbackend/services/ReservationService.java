@@ -1,10 +1,9 @@
 package nl.novi.eindopdrachtbackend.services;
 
-import nl.novi.eindopdrachtbackend.dtos.car.CarResponseDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationResponseDTO;
 import nl.novi.eindopdrachtbackend.entities.Car;
-import nl.novi.eindopdrachtbackend.entities.Category;
+import nl.novi.eindopdrachtbackend.entities.Extra;
 import nl.novi.eindopdrachtbackend.entities.Maintenance;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
@@ -13,21 +12,31 @@ import nl.novi.eindopdrachtbackend.exceptions.ConflictException;
 import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
 import nl.novi.eindopdrachtbackend.mappers.ReservationMapper;
 import nl.novi.eindopdrachtbackend.repositories.CarRepository;
+import nl.novi.eindopdrachtbackend.repositories.ExtraRepository;
+import nl.novi.eindopdrachtbackend.repositories.MaintenanceRepository;
 import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
+    private final MaintenanceRepository maintenanceRepository;
+    private final ExtraRepository extraRepository;
     private final ReservationMapper reservationMapper;
     private final CarRepository carRepository;
 
-    public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper) {
+    public ReservationService(ReservationRepository reservationRepository, MaintenanceRepository maintenanceRepository,
+                              ExtraRepository extraRepository, ReservationMapper reservationMapper, CarRepository carRepository) {
         this.reservationRepository = reservationRepository;
+        this.maintenanceRepository = maintenanceRepository;
+        this.extraRepository = extraRepository;
         this.reservationMapper = reservationMapper;
+        this.carRepository = carRepository;
     }
 
     public ReservationResponseDTO getReservationById(Long id) {
@@ -83,22 +92,47 @@ public class ReservationService {
         Car car = carRepository.findById(reservationRequestDTO.getCar()).orElseThrow(
                 () -> new ResourceNotFoundException("Wagen " + reservationRequestDTO.getCar() + " niet gevonden."));
 
-//        List<Reservation> reservations = reservationRepository
-//                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(maintenanceRequestDTO.getCar(),
-//                        maintenanceRequestDTO.getEndDate(), maintenanceRequestDTO.getStartDate(), ReservationStatus.CANCELLED );
-//
-//        if (!reservations.isEmpty()){
-//            StringBuilder stringBuilder = new StringBuilder("Onderhoud overlapt met volgende reserveringen: ");
-//            for (Reservation reservation : reservations){
-//                stringBuilder.append(reservation.getStartDate() + " tot " + reservation.getEndDate() + "; ");
-//            }
-//            throw new ConflictException(stringBuilder.toString());
-//        }
-//
-//        Maintenance maintenance = maintenanceMapper.toEntity(maintenanceRequestDTO);
-//
-//        maintenance.setCar(car);
-//
-//        return maintenanceMapper.toDTO(maintenanceRepository.save(maintenance));
+        List<Reservation> reservations = reservationRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(reservationRequestDTO.getCar(),
+                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate(), ReservationStatus.CANCELLED );
+
+        List<Maintenance> maintenances = maintenanceRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(reservationRequestDTO.getCar(),
+                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate());
+
+        if (!reservations.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende reserveringen: ");
+            for (Reservation reservation : reservations){
+                stringBuilder.append(reservation.getStartDate() + " tot " + reservation.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
+        if (!maintenances.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende onderhoudsperiodes: ");
+            for (Maintenance maintenance : maintenances){
+                stringBuilder.append(maintenance.getStartDate() + " tot " + maintenance.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
+        Set<Extra> extrasForReservation = new HashSet<>();
+
+        for (Long extra : reservationRequestDTO.getExtras()){
+            Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
+                    () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
+
+            extrasForReservation.add(extraForReservation);
+        }
+
+        Reservation reservation = reservationMapper.toEntity(reservationRequestDTO);
+
+        reservation.setCar(car);
+        reservation.setExtras(extrasForReservation);
+        reservation.setStatus(ReservationStatus.PENDING);
+
+
+        return reservationMapper.toDTO(reservationRepository.save(reservation));
+
     }
 }
