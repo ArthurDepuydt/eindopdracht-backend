@@ -96,10 +96,6 @@ public class ReservationService {
                 .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(reservationRequestDTO.getCar(),
                         reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate(), ReservationStatus.CANCELLED );
 
-        List<Maintenance> maintenances = maintenanceRepository
-                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(reservationRequestDTO.getCar(),
-                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate());
-
         if (!reservations.isEmpty()){
             StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende reserveringen: ");
             for (Reservation reservation : reservations){
@@ -107,6 +103,10 @@ public class ReservationService {
             }
             throw new ConflictException(stringBuilder.toString());
         }
+
+        List<Maintenance> maintenances = maintenanceRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(reservationRequestDTO.getCar(),
+                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate());
 
         if (!maintenances.isEmpty()){
             StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende onderhoudsperiodes: ");
