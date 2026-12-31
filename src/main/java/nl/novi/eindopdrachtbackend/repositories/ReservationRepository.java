@@ -10,9 +10,9 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     List<Reservation> findByCustomer_Id(Long customerId);
 
+    List<Reservation> findByExtras_Id(Long extraId);
+
     List<Reservation> findByCar_Id(Long carId);
-    List<Reservation> findByStatus(ReservationStatus status);
-    List<Reservation> findByStatusAndCar_Id(ReservationStatus status, Long carId);
 
     List<Reservation> findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(Long carId, LocalDate newEnd, LocalDate newStart, ReservationStatus status);
 

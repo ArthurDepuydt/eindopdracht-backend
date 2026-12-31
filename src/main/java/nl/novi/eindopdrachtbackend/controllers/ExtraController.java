@@ -41,7 +41,7 @@ public class ExtraController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ExtraResponseDTO> updateExtra(@Valid @PathVariable Long id, @RequestBody ExtraRequestDTO extraRequestDTO){
+    public ResponseEntity<ExtraResponseDTO> updateExtra(@PathVariable Long id,  @Valid @RequestBody ExtraRequestDTO extraRequestDTO){
         return ResponseEntity.ok(extraService.updateExtra(id, extraRequestDTO));
     }
 

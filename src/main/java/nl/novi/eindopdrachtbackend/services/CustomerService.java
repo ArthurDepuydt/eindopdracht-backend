@@ -4,7 +4,9 @@ import nl.novi.eindopdrachtbackend.dtos.customer.CustomerRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerResponseDTO;
 import nl.novi.eindopdrachtbackend.entities.Customer;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
+import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
 import nl.novi.eindopdrachtbackend.exceptions.BadRequestException;
+import nl.novi.eindopdrachtbackend.exceptions.ConflictException;
 import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
 import nl.novi.eindopdrachtbackend.mappers.CustomerMapper;
 import nl.novi.eindopdrachtbackend.repositories.CustomerRepository;
@@ -12,6 +14,7 @@ import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,6 +59,10 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
 
+        if (customerRequestDTO.getDateOfBirth().isAfter(LocalDate.now().minusYears(18))){
+            throw new BadRequestException("Een klant moet minstens 18 jaar oud zijn.");
+        }
+
         customer.setPhone(customerRequestDTO.getPhone());
         customer.setLastName(customerRequestDTO.getLastName());
         customer.setFirstName(customerRequestDTO.getFirstName());
@@ -69,13 +76,22 @@ public class CustomerService {
         Optional<Customer> optionalCustomer = customerRepository.findById(id);
 
         if (optionalCustomer.isPresent()){
-            List<Reservation> reservations = reservationRepository.findByCustomer_Id(id);
+            List<Long> idOfActiveReservations = new ArrayList<>();
 
-            for (Reservation reservation : reservations){
-                reservationRepository.delete(reservation);
+            for (Reservation reservation : reservationRepository.findByCustomer_Id(id)){
+                if (!reservation.getStatus().equals(ReservationStatus.CANCELLED)){
+                    idOfActiveReservations.add(reservation.getId());
+                }
             }
 
-            customerRepository.deleteById(id);
+            if (idOfActiveReservations.isEmpty()){
+                customerRepository.deleteById(id);
+            }
+            else{
+                throw new ConflictException("Je kunt deze klant niet verwijderen zolang er nog reserveringen " +
+                        "aan gekoppeld zijn. Momenteel zijn er " + idOfActiveReservations.size() + " reserveringen gekoppeld" +
+                        " met id " + idOfActiveReservations + "." );
+            }
         }
     }
 

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 public class ReservationRequestDTO {
-    @NotNull(message = "De startdatum van de reservatie mag niet leeg zijn.")
+    @NotNull(message = "De startdatum van de reservering mag niet leeg zijn.")
     @FutureOrPresent(message = "De startdatum van de reservatie moet vandaag of later zijn.")
     private LocalDate startDate;
 
