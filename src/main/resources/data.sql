@@ -3,7 +3,8 @@ VALUES ('Sedans', 'Ruime en betrouwbare klassiekers'),
        ('Coupés', 'Sportieve tweedeurs klassiekers'),
        ('Cabriolets', 'Open klassiekers voor zonnige dagen'),
        ('Stationwagens', 'Klassiekers met veel laadruimte'),
-       ('Busjes', 'Klassieke busjes voor groepen');
+       ('Busjes', 'Klassieke busjes voor groepen'),
+       ('Limousines', 'Statige klassiekers voor speciale gelegenheden');
 
 INSERT INTO cars (license_plate, brand, model, year_of_construction, price_per_day, category_id)
 VALUES ('RK45XB', 'Volvo', '240', 1985, 75.00, 1),

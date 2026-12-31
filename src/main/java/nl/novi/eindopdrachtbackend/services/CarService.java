@@ -16,6 +16,7 @@ import nl.novi.eindopdrachtbackend.repositories.CategoryRepository;
 import nl.novi.eindopdrachtbackend.repositories.MaintenanceRepository;
 import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -42,9 +43,18 @@ public class CarService {
         this.carMapper = carMapper;
     }
 
-    public CarResponseDTO getCarById(Long id) {
-        Car car = carRepository.findById(id).orElseThrow(
+    public Car checkIfCarExists(Long id){
+        return carRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Wagen " + id + " niet gevonden."));
+    }
+
+    public Category checkIfCategoryExists(Long id){
+        return categoryRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Categorie " + id + " niet gevonden."));
+    }
+
+    public CarResponseDTO getCarById(Long id) {
+        Car car = checkIfCarExists(id);
 
         return carMapper.toDTO(car);
     }
@@ -89,15 +99,14 @@ public class CarService {
     }
 
     public List<Car> getCarsByCategory(Long id) {
-        Category category = categoryRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Categorie " + id + " niet gevonden."));
+        checkIfCategoryExists(id);
 
         return carRepository.findByCategory_Id(id);
     }
 
     public List<Car> getCarsByConstructionYearBetween(List<Car> cars, Integer startYear, Integer endYear) {
-
         List<Car> carsBetweenYears = new ArrayList<>();
+
         for (Car car : cars){
             if (car.getYearOfConstruction() >= startYear && car.getYearOfConstruction() <= endYear){
                 carsBetweenYears.add(car);
@@ -130,8 +139,7 @@ public class CarService {
     }
 
     public CarResponseDTO createCar(CarRequestDTO carRequestDTO) {
-        Category category = categoryRepository.findById(carRequestDTO.getCategory()).orElseThrow(
-                () -> new ResourceNotFoundException("Categorie " + carRequestDTO.getCategory() + " niet gevonden."));
+        Category category = checkIfCategoryExists(carRequestDTO.getCategory());
 
         Car car = carMapper.toEntity(carRequestDTO);
 
@@ -140,12 +148,12 @@ public class CarService {
         return carMapper.toDTO(carRepository.save(car));
     }
 
-    public CarResponseDTO updateCar(Long id, CarRequestDTO carRequestDTO) {
-        Car car = carRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Wagen " + id + " niet gevonden."));
 
-        Category category = categoryRepository.findById(carRequestDTO.getCategory()).orElseThrow(
-                () -> new ResourceNotFoundException("Categorie " + carRequestDTO.getCategory() + " niet gevonden."));
+
+    public CarResponseDTO updateCar(Long id, CarRequestDTO carRequestDTO) {
+        Car car = checkIfCarExists(id);
+
+        Category category = checkIfCategoryExists(carRequestDTO.getCategory());
 
         car.setModel(carRequestDTO.getModel());
         car.setCategory(category);
@@ -158,6 +166,7 @@ public class CarService {
         return carMapper.toDTO(carRepository.save(car));
     }
 
+    @Transactional
     public void deleteCar(Long id) {
         Optional<Car> optionalCar = carRepository.findById(id);
 
@@ -165,9 +174,7 @@ public class CarService {
             Set<Maintenance> maintenancesOfCar = optionalCar.get().getMaintenances();
             List<Reservation> reservationsOfCar = reservationRepository.findByCar_Id(id);
 
-            for (Maintenance maintenance : maintenancesOfCar){
-                maintenanceRepository.delete(maintenance);
-            }
+
 
             List<Long> idOfReservations = new ArrayList<>();
 
@@ -180,6 +187,9 @@ public class CarService {
             if (idOfReservations.isEmpty()){
                 for (Reservation reservation : reservationsOfCar){
                     reservationRepository.delete(reservation);
+                }
+                for (Maintenance maintenance : maintenancesOfCar){
+                    maintenanceRepository.delete(maintenance);
                 }
                 carRepository.deleteById(id);
             }

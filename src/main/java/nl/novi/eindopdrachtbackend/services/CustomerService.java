@@ -2,6 +2,7 @@ package nl.novi.eindopdrachtbackend.services;
 
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerResponseDTO;
+import nl.novi.eindopdrachtbackend.entities.Category;
 import nl.novi.eindopdrachtbackend.entities.Customer;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
@@ -12,6 +13,7 @@ import nl.novi.eindopdrachtbackend.mappers.CustomerMapper;
 import nl.novi.eindopdrachtbackend.repositories.CustomerRepository;
 import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -31,9 +33,13 @@ public class CustomerService {
         this.customerMapper = customerMapper;
     }
 
-    public CustomerResponseDTO getCustomerById(Long id) {
-        Customer customer = customerRepository.findById(id).orElseThrow(
+    public Customer checkIfCustomerExists(Long id){
+        return customerRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
+    }
+
+    public CustomerResponseDTO getCustomerById(Long id) {
+        Customer customer = checkIfCustomerExists(id);
 
         return customerMapper.toDTO(customer);
     }
@@ -56,8 +62,7 @@ public class CustomerService {
     }
 
     public CustomerResponseDTO updateCustomer(Long id, CustomerRequestDTO customerRequestDTO) {
-        Customer customer = customerRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Klant " + id + " niet gevonden."));
+        Customer customer = checkIfCustomerExists(id);
 
         if (customerRequestDTO.getDateOfBirth().isAfter(LocalDate.now().minusYears(18))){
             throw new BadRequestException("Een klant moet minstens 18 jaar oud zijn.");
@@ -72,11 +77,13 @@ public class CustomerService {
         return customerMapper.toDTO(customerRepository.save(customer));
     }
 
+    @Transactional
     public void deleteCustomer(Long id) {
         Optional<Customer> optionalCustomer = customerRepository.findById(id);
 
         if (optionalCustomer.isPresent()){
             List<Long> idOfActiveReservations = new ArrayList<>();
+            Customer customer = optionalCustomer.get();
 
             for (Reservation reservation : reservationRepository.findByCustomer_Id(id)){
                 if (!reservation.getStatus().equals(ReservationStatus.CANCELLED)){
@@ -85,6 +92,9 @@ public class CustomerService {
             }
 
             if (idOfActiveReservations.isEmpty()){
+                for (Reservation reservation : customer.getReservations()){
+                    reservationRepository.deleteById(reservation.getId());
+                }
                 customerRepository.deleteById(id);
             }
             else{

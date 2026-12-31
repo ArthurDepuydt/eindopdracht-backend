@@ -30,9 +30,14 @@ public class ExtraService {
         this.extraMapper = extraMapper;
     }
 
-    public ExtraResponseDTO getExtraById(Long id) {
-        Extra extra = extraRepository.findById(id).orElseThrow(
+    public Extra checkIfExtraExists(Long id){
+        return extraRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Extra " + id + " niet gevonden."));
+    }
+
+
+    public ExtraResponseDTO getExtraById(Long id) {
+        Extra extra = checkIfExtraExists(id);
 
         return extraMapper.toDTO(extra);
     }
@@ -50,8 +55,7 @@ public class ExtraService {
     }
 
     public ExtraResponseDTO updateExtra(Long id, ExtraRequestDTO extraRequestDTO) {
-        Extra extra = extraRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Extra " + id + " niet gevonden."));
+        Extra extra = checkIfExtraExists(id);
 
         extra.setDescription(extraRequestDTO.getDescription());
         extra.setName(extraRequestDTO.getName());
@@ -60,11 +64,13 @@ public class ExtraService {
         return extraMapper.toDTO(extraRepository.save(extra));
     }
 
+
     public void deleteExtra(Long id) {
         Optional<Extra> optionalExtra = extraRepository.findById(id);
 
         if (optionalExtra.isPresent()){
             List<Long> idOfActiveReservations = new ArrayList<>();
+            Extra extra = optionalExtra.get();
 
             for (Reservation reservation : reservationRepository.findByExtras_Id(id)){
                 if (!reservation.getStatus().equals(ReservationStatus.CANCELLED)){
@@ -73,10 +79,17 @@ public class ExtraService {
             }
 
             if (idOfActiveReservations.isEmpty()){
+                for (Reservation reservation : extra.getReservations()){
+                    Set<Extra> oldExtras = reservation.getExtras();
+                    oldExtras.remove(extra);
+                    reservation.setExtras(oldExtras);
+                    reservationRepository.save(reservation);
+                }
                 extraRepository.deleteById(id);
             }
+
             else{
-                throw new ConflictException("Je kunt deze extra niet verwijderen zolang er nog reserveringen " +
+                throw new ConflictException("Je kunt deze extra niet verwijderen zolang er nog actieve reserveringen " +
                         "aan gekoppeld zijn. Momenteel zijn er " + idOfActiveReservations.size() + " reserveringen gekoppeld" +
                         " met id " + idOfActiveReservations + "." );
             }

@@ -27,9 +27,13 @@ public class CategoryService {
         this.categoryMapper = categoryMapper;
     }
 
-    public CategoryResponseDTO getCategoryById(Long id) {
-        Category category = categoryRepository.findById(id).orElseThrow(
+    public Category checkIfCategoryExists(Long id){
+        return categoryRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Categorie " + id + " niet gevonden."));
+    }
+
+    public CategoryResponseDTO getCategoryById(Long id) {
+        Category category = checkIfCategoryExists(id);
 
         return categoryMapper.toDTO(category);
     }
@@ -47,8 +51,7 @@ public class CategoryService {
     }
 
     public CategoryResponseDTO updateCategory(Long id, CategoryRequestDTO categoryRequestDTO) {
-        Category category = categoryRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Categorie " + id + " niet gevonden."));
+        Category category = checkIfCategoryExists(id);
 
         category.setDescription(categoryRequestDTO.getDescription());
         category.setName(categoryRequestDTO.getName());
