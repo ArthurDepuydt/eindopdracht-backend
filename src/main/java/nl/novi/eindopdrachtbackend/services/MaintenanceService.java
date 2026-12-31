@@ -88,7 +88,7 @@ public class MaintenanceService {
     }
 
     public MaintenanceResponseDTO updateMaintenance(Long id, MaintenanceRequestDTO maintenanceRequestDTO) {
-        Maintenance chackMaintenance = maintenanceRepository.findById(id).orElseThrow(
+        Maintenance maintenance = maintenanceRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Onderhoud " + id + " niet gevonden."));
 
         if (maintenanceRequestDTO.getStartDate().isAfter(maintenanceRequestDTO.getEndDate())){
@@ -99,8 +99,8 @@ public class MaintenanceService {
                 () -> new ResourceNotFoundException("Wagen " + maintenanceRequestDTO.getCar() + " niet gevonden."));
 
         List<Reservation> reservations = reservationRepository
-                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNotAndIdNot(maintenanceRequestDTO.getCar(),
-                        maintenanceRequestDTO.getEndDate(), maintenanceRequestDTO.getStartDate(), ReservationStatus.CANCELLED, id );
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(maintenanceRequestDTO.getCar(),
+                        maintenanceRequestDTO.getEndDate(), maintenanceRequestDTO.getStartDate(), ReservationStatus.CANCELLED);
 
         if (!reservations.isEmpty()){
             StringBuilder stringBuilder = new StringBuilder("Nieuwe datums overlappen met volgende reserveringen: ");
@@ -116,14 +116,15 @@ public class MaintenanceService {
 
         if (!maintenances.isEmpty()){
             StringBuilder stringBuilder = new StringBuilder("Onderhoud overlapt met volgende onderhoudsperiodes: ");
-            for (Maintenance maintenance : maintenances){
-                stringBuilder.append(maintenance.getStartDate() + " tot " + maintenance.getEndDate() + "; ");
+            for (Maintenance maintenanceItem : maintenances){
+                stringBuilder.append(maintenanceItem.getStartDate() + " tot " + maintenanceItem.getEndDate() + "; ");
             }
             throw new ConflictException(stringBuilder.toString());
         }
 
-        Maintenance maintenance = maintenanceMapper.toEntity(maintenanceRequestDTO);
-
+        maintenance.setStartDate(maintenanceRequestDTO.getStartDate());
+        maintenance.setEndDate(maintenanceRequestDTO.getEndDate());
+        maintenance.setDescription(maintenanceRequestDTO.getDescription());
         maintenance.setCar(car);
 
         return maintenanceMapper.toDTO(maintenanceRepository.save(maintenance));

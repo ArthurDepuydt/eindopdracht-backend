@@ -10,6 +10,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReservationMapper {
 
+    private final CarMapper carMapper;
+    private final ExtraMapper extraMapper;
+
+    public ReservationMapper(CarMapper carMapper, ExtraMapper extraMapper) {
+        this.carMapper = carMapper;
+        this.extraMapper = extraMapper;
+    }
+
     public Reservation toEntity(ReservationRequestDTO reservationRequestDTO){
         Reservation reservation = new Reservation();
 
@@ -25,6 +33,10 @@ public class ReservationMapper {
         reservationResponseDTO.setEndDate(reservation.getEndDate());
         reservationResponseDTO.setStartDate(reservation.getStartDate());
         reservationResponseDTO.setId(reservation.getId());
+        reservationResponseDTO.setCar(carMapper.toDTO(reservation.getCar()));
+        reservationResponseDTO.setExtras(reservation.getExtras().stream().map(extraMapper::toDTO).toList());
+        reservationResponseDTO.setStatus(reservation.getStatus());
+        reservationResponseDTO.setTotalPrice(reservation.getTotalPrice());
 
         return reservationResponseDTO;
     }

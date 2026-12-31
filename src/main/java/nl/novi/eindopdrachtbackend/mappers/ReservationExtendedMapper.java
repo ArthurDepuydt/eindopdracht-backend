@@ -21,11 +21,14 @@ public class ReservationExtendedMapper extends ReservationMapper{
     private final CarMapper carMapper;
     private final ExtraMapper extraMapper;
 
-    public ReservationExtendedMapper(ReservationMapper reservationMapper, CustomerMapper customerMapper, CarMapper carMapper, ExtraMapper extraMapper) {
+
+    public ReservationExtendedMapper(CarMapper carMapper, ExtraMapper extraMapper, ReservationMapper reservationMapper,
+                                     CustomerMapper customerMapper, CarMapper carMapper1, ExtraMapper extraMapper1) {
+        super(carMapper, extraMapper);
         this.reservationMapper = reservationMapper;
         this.customerMapper = customerMapper;
-        this.carMapper = carMapper;
-        this.extraMapper = extraMapper;
+        this.carMapper = carMapper1;
+        this.extraMapper = extraMapper1;
     }
 
     public Reservation toEntity(ReservationExtendedRequestDTO reservationExtendedRequestDTO){
@@ -44,6 +47,7 @@ public class ReservationExtendedMapper extends ReservationMapper{
         reservationExtendedResponseDTO.setStartDate(reservation.getStartDate());
         reservationExtendedResponseDTO.setId(reservation.getId());
         reservationExtendedResponseDTO.setStatus(reservation.getStatus());
+        reservationExtendedResponseDTO.setTotalPrice(reservation.getTotalPrice());
 
         reservationExtendedResponseDTO.setCustomer(customerMapper.toDTO(reservation.getCustomer()));
         reservationExtendedResponseDTO.setCar(carMapper.toDTO(reservation.getCar()));
