@@ -15,13 +15,14 @@ import nl.novi.eindopdrachtbackend.repositories.CarRepository;
 import nl.novi.eindopdrachtbackend.repositories.ExtraRepository;
 import nl.novi.eindopdrachtbackend.repositories.MaintenanceRepository;
 import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
+import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 
 
+@Service
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
@@ -41,7 +42,7 @@ public class ReservationService {
 
     public ReservationResponseDTO getReservationById(Long id) {
         Reservation reservation = reservationRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Reservatie " + id + " niet gevonden."));
+                () -> new ResourceNotFoundException("Reservering " + id + " niet gevonden."));
 
         return reservationMapper.toDTO(reservation);
     }
@@ -84,6 +85,25 @@ public class ReservationService {
         return newReservationsList;
     }
 
+    public double calculateNewPrice(double pricePerDayCar, int amountOfDays, Set<Extra> extras){
+        double newPrice = pricePerDayCar * amountOfDays;
+        double priceToAddForExtras = 0;
+
+        if (extras != null && !extras.isEmpty()){
+            double priceOfExtras = 0;
+            for (Extra extra : extras){
+                priceOfExtras += extra.getPricePerDay();
+            }
+            priceToAddForExtras = priceOfExtras * amountOfDays;
+        }
+
+        return newPrice + priceToAddForExtras;
+    }
+
+    public int calculateDays(LocalDate startDate, LocalDate endDate){
+        return (int) ChronoUnit.DAYS.between(startDate, endDate) + 1;
+    }
+
     public ReservationResponseDTO createReservation(ReservationRequestDTO reservationRequestDTO){
         if (reservationRequestDTO.getStartDate().isAfter(reservationRequestDTO.getEndDate())){
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
@@ -118,11 +138,13 @@ public class ReservationService {
 
         Set<Extra> extrasForReservation = new HashSet<>();
 
-        for (Long extra : reservationRequestDTO.getExtras()){
-            Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
-                    () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
+        if (reservationRequestDTO.getExtras() != null){
+            for (Long extra : reservationRequestDTO.getExtras()){
+                Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
+                        () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
 
-            extrasForReservation.add(extraForReservation);
+                extrasForReservation.add(extraForReservation);
+            }
         }
 
         Reservation reservation = reservationMapper.toEntity(reservationRequestDTO);
@@ -130,9 +152,79 @@ public class ReservationService {
         reservation.setCar(car);
         reservation.setExtras(extrasForReservation);
         reservation.setStatus(ReservationStatus.PENDING);
+        reservation.setTotalPrice(calculateNewPrice(car.getPricePerDay(), calculateDays(reservationRequestDTO.getStartDate(),
+                reservationRequestDTO.getEndDate()), extrasForReservation));
 
+        return reservationMapper.toDTO(reservationRepository.save(reservation));
+    }
+
+    public ReservationResponseDTO updateReservation(Long id, ReservationRequestDTO reservationRequestDTO){
+        if (reservationRequestDTO.getStartDate().isAfter(reservationRequestDTO.getEndDate())){
+            throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
+        }
+
+        Reservation reservation = reservationRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Reservering " + id + " niet gevonden."));
+
+        Car car = carRepository.findById(reservationRequestDTO.getCar()).orElseThrow(
+                () -> new ResourceNotFoundException("Wagen " + reservationRequestDTO.getCar() + " niet gevonden."));
+
+        List<Reservation> reservations = reservationRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNotAndIdNot(reservationRequestDTO.getCar(),
+                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate(), ReservationStatus.CANCELLED, id);
+
+        if (!reservations.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende reserveringen: ");
+            for (Reservation reservationItem : reservations){
+                stringBuilder.append(reservationItem.getStartDate() + " tot " + reservationItem.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
+        List<Maintenance> maintenances = maintenanceRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(reservationRequestDTO.getCar(),
+                        reservationRequestDTO.getEndDate(), reservationRequestDTO.getStartDate());
+
+        if (!maintenances.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Reservering overlapt met volgende onderhoudsperiodes: ");
+            for (Maintenance maintenance : maintenances){
+                stringBuilder.append(maintenance.getStartDate() + " tot " + maintenance.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
+        Set<Extra> extrasForReservation = new HashSet<>();
+
+        if (reservationRequestDTO.getExtras() != null){
+            for (Long extra : reservationRequestDTO.getExtras()){
+                Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
+                        () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
+
+                extrasForReservation.add(extraForReservation);
+            }
+        }
+
+        reservation.setEndDate(reservationRequestDTO.getEndDate());
+        reservation.setStartDate(reservationRequestDTO.getStartDate());
+        reservation.setCar(car);
+        reservation.setExtras(extrasForReservation);
+        reservation.setTotalPrice(calculateNewPrice(car.getPricePerDay(), calculateDays(reservationRequestDTO.getStartDate(),
+                reservationRequestDTO.getEndDate()), extrasForReservation));
 
         return reservationMapper.toDTO(reservationRepository.save(reservation));
 
     }
+
+    public void deleteReservation(Long id){
+        Optional<Reservation> reservation = reservationRepository.findById(id);
+
+        if (reservation.isPresent()){
+            reservation.get().setCustomer(null);
+            reservation.get().setExtras(null);
+            reservation.get().setCar(null);
+
+            reservationRepository.delete(reservation.get());
+        }
+    }
+
 }

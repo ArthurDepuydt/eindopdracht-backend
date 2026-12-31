@@ -8,13 +8,13 @@ import nl.novi.eindopdrachtbackend.entities.Maintenance;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
 import nl.novi.eindopdrachtbackend.exceptions.BadRequestException;
+import nl.novi.eindopdrachtbackend.exceptions.ConflictException;
 import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
 import nl.novi.eindopdrachtbackend.mappers.CarMapper;
 import nl.novi.eindopdrachtbackend.repositories.CarRepository;
 import nl.novi.eindopdrachtbackend.repositories.CategoryRepository;
 import nl.novi.eindopdrachtbackend.repositories.MaintenanceRepository;
 import nl.novi.eindopdrachtbackend.repositories.ReservationRepository;
-import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -53,7 +53,7 @@ public class CarService {
         if (startYear != null && startYear < 1885){
             throw new BadRequestException("Het startjaar van de zoekopdracht moet minstens 1885 zijn.");
         }
-        if (startYear != null && endYear > 2000){
+        if (endYear != null && endYear > 2000){
             throw new BadRequestException("Het eindjaar van de zoekopdracht moet 2000 of vroeger zijn: wij verhuren enkel " +
                     "old- en youngtimers");
         }
@@ -99,7 +99,7 @@ public class CarService {
 
         List<Car> carsBetweenYears = new ArrayList<>();
         for (Car car : cars){
-            if (car.getYearOfConstruction() > startYear && car.getYearOfConstruction() < endYear){
+            if (car.getYearOfConstruction() >= startYear && car.getYearOfConstruction() <= endYear){
                 carsBetweenYears.add(car);
             }
         }
@@ -163,17 +163,32 @@ public class CarService {
 
         if (optionalCar.isPresent()){
             Set<Maintenance> maintenancesOfCar = optionalCar.get().getMaintenances();
-            Set<Reservation> reservationsOfCar = optionalCar.get().getReservations();
+            List<Reservation> reservationsOfCar = reservationRepository.findByCar_Id(id);
 
             for (Maintenance maintenance : maintenancesOfCar){
                 maintenanceRepository.delete(maintenance);
             }
 
+            List<Long> idOfReservations = new ArrayList<>();
+
             for (Reservation reservation : reservationsOfCar){
-                reservationRepository.delete(reservation);
+                if (reservation.getStatus() != ReservationStatus.CANCELLED){
+                    idOfReservations.add(reservation.getId());
+                }
             }
 
-            carRepository.deleteById(id);
+            if (idOfReservations.isEmpty()){
+                for (Reservation reservation : reservationsOfCar){
+                    reservationRepository.delete(reservation);
+                }
+                carRepository.deleteById(id);
+            }
+            else {
+                throw new ConflictException("Je kunt deze wagen niet verwijderen zolang er nog reserveringen " +
+                        "aan gekoppeld zijn. Momenteel zijn er " + idOfReservations.size() + " reserveringen gekoppeld" +
+                        " met id " + idOfReservations + "." );
+            }
+
         }
     }
 

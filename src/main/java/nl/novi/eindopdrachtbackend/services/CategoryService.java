@@ -2,9 +2,12 @@ package nl.novi.eindopdrachtbackend.services;
 
 import nl.novi.eindopdrachtbackend.dtos.category.CategoryRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.category.CategoryResponseDTO;
+import nl.novi.eindopdrachtbackend.entities.Car;
 import nl.novi.eindopdrachtbackend.entities.Category;
+import nl.novi.eindopdrachtbackend.exceptions.ConflictException;
 import nl.novi.eindopdrachtbackend.exceptions.ResourceNotFoundException;
 import nl.novi.eindopdrachtbackend.mappers.CategoryMapper;
+import nl.novi.eindopdrachtbackend.repositories.CarRepository;
 import nl.novi.eindopdrachtbackend.repositories.CategoryRepository;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +18,12 @@ import java.util.Optional;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final CarRepository carRepository;
     private final CategoryMapper categoryMapper;
 
-    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper) {
+    public CategoryService(CategoryRepository categoryRepository, CarRepository carRepository, CategoryMapper categoryMapper) {
         this.categoryRepository = categoryRepository;
+        this.carRepository = carRepository;
         this.categoryMapper = categoryMapper;
     }
 
@@ -55,7 +60,13 @@ public class CategoryService {
         Optional<Category> optionalCategory = categoryRepository.findById(id);
 
         if (optionalCategory.isPresent()){
-            categoryRepository.deleteById(id);
+            List<Car> carsOfCategory = carRepository.findByCategory_Id(id);
+            if (carsOfCategory.isEmpty()){
+                categoryRepository.deleteById(id);
+            }
+            else {
+                throw new ConflictException("Je kunt deze category niet verwijderen zolang er wagens aan gekoppeld zijn.");
+            }
         }
     }
 
