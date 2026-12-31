@@ -2,7 +2,6 @@ package nl.novi.eindopdrachtbackend.services;
 
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.customer.CustomerResponseDTO;
-import nl.novi.eindopdrachtbackend.entities.Category;
 import nl.novi.eindopdrachtbackend.entities.Customer;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;

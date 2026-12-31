@@ -1,8 +1,6 @@
 package nl.novi.eindopdrachtbackend.controllers;
 
 import jakarta.validation.Valid;
-import nl.novi.eindopdrachtbackend.dtos.extra.ExtraRequestDTO;
-import nl.novi.eindopdrachtbackend.dtos.extra.ExtraResponseDTO;
 import nl.novi.eindopdrachtbackend.dtos.maintenance.MaintenanceRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.maintenance.MaintenanceResponseDTO;
 import nl.novi.eindopdrachtbackend.services.MaintenanceService;

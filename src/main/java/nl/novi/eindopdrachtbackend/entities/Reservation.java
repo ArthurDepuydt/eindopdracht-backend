@@ -1,11 +1,9 @@
 package nl.novi.eindopdrachtbackend.entities;
 
+import jakarta.persistence.*;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDate;
-
 import java.util.HashSet;
 import java.util.Set;
 

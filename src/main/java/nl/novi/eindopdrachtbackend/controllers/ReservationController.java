@@ -1,7 +1,6 @@
 package nl.novi.eindopdrachtbackend.controllers;
 
 import jakarta.validation.Valid;
-import nl.novi.eindopdrachtbackend.dtos.car.CarResponseDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationResponseDTO;
 import nl.novi.eindopdrachtbackend.enums.ReservationStatus;
@@ -11,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.time.LocalDate;
 import java.util.List;
 
 @RestController

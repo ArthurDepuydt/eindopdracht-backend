@@ -3,11 +3,8 @@ package nl.novi.eindopdrachtbackend.mappers;
 import nl.novi.eindopdrachtbackend.dtos.extra.ExtraResponseDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationExtendedRequestDTO;
 import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationExtendedResponseDTO;
-import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationRequestDTO;
-import nl.novi.eindopdrachtbackend.dtos.reservation.ReservationResponseDTO;
 import nl.novi.eindopdrachtbackend.entities.Extra;
 import nl.novi.eindopdrachtbackend.entities.Reservation;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
