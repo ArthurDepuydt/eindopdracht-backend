@@ -35,9 +35,18 @@ public class MaintenanceService {
         this.maintenanceMapper = maintenanceMapper;
     }
 
-    public MaintenanceResponseDTO getMaintenanceById(Long id) {
-        Maintenance maintenance = maintenanceRepository.findById(id).orElseThrow(
+    public Maintenance checkIfMaintenanceExists(Long id){
+        return maintenanceRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Onderhoud " + id + " niet gevonden."));
+    }
+
+    public Car checkIfCarExists(Long id){
+        return carRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Wagen " + id + " niet gevonden."));
+    }
+
+    public MaintenanceResponseDTO getMaintenanceById(Long id) {
+        Maintenance maintenance = checkIfMaintenanceExists(id);
 
         return maintenanceMapper.toDTO(maintenance);
     }
@@ -53,8 +62,7 @@ public class MaintenanceService {
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
         }
 
-        Car car = carRepository.findById(maintenanceRequestDTO.getCar()).orElseThrow(
-                () -> new ResourceNotFoundException("Wagen " + maintenanceRequestDTO.getCar() + " niet gevonden."));
+        Car car = checkIfCarExists(maintenanceRequestDTO.getCar());
 
         List<Reservation> reservations = reservationRepository
                 .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(maintenanceRequestDTO.getCar(),
@@ -88,15 +96,13 @@ public class MaintenanceService {
     }
 
     public MaintenanceResponseDTO updateMaintenance(Long id, MaintenanceRequestDTO maintenanceRequestDTO) {
-        Maintenance maintenance = maintenanceRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Onderhoud " + id + " niet gevonden."));
+        Maintenance maintenance = checkIfMaintenanceExists(id);
 
         if (maintenanceRequestDTO.getStartDate().isAfter(maintenanceRequestDTO.getEndDate())){
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
         }
 
-        Car car = carRepository.findById(maintenanceRequestDTO.getCar()).orElseThrow(
-                () -> new ResourceNotFoundException("Wagen " + maintenanceRequestDTO.getCar() + " niet gevonden."));
+        Car car = checkIfCarExists(maintenanceRequestDTO.getCar());
 
         List<Reservation> reservations = reservationRepository
                 .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(maintenanceRequestDTO.getCar(),
