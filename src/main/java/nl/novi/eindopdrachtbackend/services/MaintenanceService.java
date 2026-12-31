@@ -68,6 +68,18 @@ public class MaintenanceService {
             throw new ConflictException(stringBuilder.toString());
         }
 
+        List<Maintenance> maintenances = maintenanceRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(maintenanceRequestDTO.getCar(),
+                        maintenanceRequestDTO.getEndDate(), maintenanceRequestDTO.getStartDate());
+
+        if (!maintenances.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Onderhoud overlapt met volgende onderhoudsperiodes: ");
+            for (Maintenance maintenance : maintenances){
+                stringBuilder.append(maintenance.getStartDate() + " tot " + maintenance.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
         Maintenance maintenance = maintenanceMapper.toEntity(maintenanceRequestDTO);
 
         maintenance.setCar(car);
@@ -94,6 +106,18 @@ public class MaintenanceService {
             StringBuilder stringBuilder = new StringBuilder("Nieuwe datums overlappen met volgende reserveringen: ");
             for (Reservation reservation : reservations){
                 stringBuilder.append(reservation.getStartDate() + " tot " + reservation.getEndDate() + "; ");
+            }
+            throw new ConflictException(stringBuilder.toString());
+        }
+
+        List<Maintenance> maintenances = maintenanceRepository
+                .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndIdNot(maintenanceRequestDTO.getCar(),
+                        maintenanceRequestDTO.getEndDate(), maintenanceRequestDTO.getStartDate(), id);
+
+        if (!maintenances.isEmpty()){
+            StringBuilder stringBuilder = new StringBuilder("Onderhoud overlapt met volgende onderhoudsperiodes: ");
+            for (Maintenance maintenance : maintenances){
+                stringBuilder.append(maintenance.getStartDate() + " tot " + maintenance.getEndDate() + "; ");
             }
             throw new ConflictException(stringBuilder.toString());
         }
