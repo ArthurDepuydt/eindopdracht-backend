@@ -40,9 +40,24 @@ public class ReservationService {
         this.carRepository = carRepository;
     }
 
-    public ReservationResponseDTO getReservationById(Long id) {
-        Reservation reservation = reservationRepository.findById(id).orElseThrow(
+    public Extra checkIfExtraExists(Long id){
+        return extraRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Extra " + id + " niet gevonden."));
+    }
+
+    public Reservation checkIfReservationExists(Long id){
+        return reservationRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Reservering " + id + " niet gevonden."));
+    }
+
+    public Car checkIfCarExists(Long id){
+        return carRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Wagen " + id + " niet gevonden."));
+    }
+
+
+    public ReservationResponseDTO getReservationById(Long id) {
+        Reservation reservation = checkIfReservationExists(id);
 
         return reservationMapper.toDTO(reservation);
     }
@@ -109,8 +124,7 @@ public class ReservationService {
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
         }
 
-        Car car = carRepository.findById(reservationRequestDTO.getCar()).orElseThrow(
-                () -> new ResourceNotFoundException("Wagen " + reservationRequestDTO.getCar() + " niet gevonden."));
+        Car car = checkIfCarExists(reservationRequestDTO.getCar());
 
         List<Reservation> reservations = reservationRepository
                 .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNot(reservationRequestDTO.getCar(),
@@ -140,8 +154,7 @@ public class ReservationService {
 
         if (reservationRequestDTO.getExtras() != null){
             for (Long extra : reservationRequestDTO.getExtras()){
-                Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
-                        () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
+                Extra extraForReservation = checkIfExtraExists(extra);
 
                 extrasForReservation.add(extraForReservation);
             }
@@ -163,11 +176,9 @@ public class ReservationService {
             throw new BadRequestException("De startdatum mag niet na de einddatum liggen.");
         }
 
-        Reservation reservation = reservationRepository.findById(id).orElseThrow(
-                () -> new ResourceNotFoundException("Reservering " + id + " niet gevonden."));
+        Reservation reservation = checkIfReservationExists(id);
 
-        Car car = carRepository.findById(reservationRequestDTO.getCar()).orElseThrow(
-                () -> new ResourceNotFoundException("Wagen " + reservationRequestDTO.getCar() + " niet gevonden."));
+        Car car = checkIfCarExists(reservationRequestDTO.getCar());
 
         List<Reservation> reservations = reservationRepository
                 .findByCar_IdAndStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatusNotAndIdNot(reservationRequestDTO.getCar(),
@@ -197,8 +208,7 @@ public class ReservationService {
 
         if (reservationRequestDTO.getExtras() != null){
             for (Long extra : reservationRequestDTO.getExtras()){
-                Extra extraForReservation = extraRepository.findById(extra).orElseThrow(
-                        () -> new ResourceNotFoundException("Extra " + extra + " niet gevonden."));
+                Extra extraForReservation = checkIfExtraExists(extra);
 
                 extrasForReservation.add(extraForReservation);
             }
